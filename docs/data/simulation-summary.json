@@ -1,0 +1,17 @@
+{
+  "engagement": {
+    "engagement_rate": 0.6916666666666667,
+    "topic_entropy_bits": 2.5697665427456697,
+    "mean_user_topic_entropy_bits": 0.8433467191097564,
+    "item_concentration": 0.02039557186173804,
+    "exposure_gini": 0.5018913966049383
+  },
+  "diversity-aware": {
+    "engagement_rate": 0.6333333333333333,
+    "topic_entropy_bits": 2.572825347987702,
+    "mean_user_topic_entropy_bits": 1.1490867794989643,
+    "item_concentration": 0.014600830078125,
+    "exposure_gini": 0.31541956018518524
+  },
+  "scope": "controlled synthetic simulation; not real-world causal evidence"
+}
