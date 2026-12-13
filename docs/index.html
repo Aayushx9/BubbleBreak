@@ -1,9 +1,118 @@
 <!doctype html>
-<html lang="en" data-project="bubblebreak">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f3eee5"><meta name="description" content="BubbleBreak compares engagement-ranked and diversity-aware recommendations in a controlled synthetic user-item simulation."><title>BubbleBreak — A filter-bubble simulator</title><link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="stylesheet" href="./css/style.css"><script src="./js/main.js" defer></script></head>
-<body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="#top"><span class="brand-dot"></span>BUBBLEBREAK</a><nav aria-label="Main navigation"><a href="#mechanism">Mechanism</a><a href="#simulation">Simulation</a><a href="#tradeoff">Trade-off</a><a href="#limits">Limits</a></nav><a class="nav-link" href="./notebooks/demo.ipynb">Notebook ↗</a></header>
-<main id="main"><section class="hero wrap" id="top"><div class="hero-copy"><p class="eyebrow">RECOMMENDATION SCIENCE / SYNTHETIC EXPERIMENT</p><h1>One sensible click<br>at a time, the feed<br><em>gets narrower.</em></h1><p class="lede">BubbleBreak makes the feedback loop visible: affinity-ranked recommendations, user clicks, drifting interests, and a diversity-aware alternative.</p><div class="actions"><a class="button" href="#simulation">Explore the simulation ↓</a><a class="text-link" href="./notebooks/demo.ipynb">Python policy code ↗</a></div><p class="fine-print">Synthetic users and content · not a real-world causal study</p></div><figure class="network-figure"><img src="./assets/plots/bubblebreak-recommendation-network.png" alt="Synthetic network connecting simulated readers with topics in their diversity-aware recommendation lists"><figcaption>Sample first-round recommendation network · generated from the same simulator.</figcaption></figure></section>
-<section class="mechanism" id="mechanism"><div class="wrap"><header class="section-head"><p class="eyebrow">01 / THE LOOP</p><h2>Recommend.<br>Observe. <em>Repeat.</em></h2><p>Content has interpretable topic vectors. User interests shift toward what they click. Over multiple rounds, exposure and diversity can move.</p></header><div class="loop"><article><span>01</span><h3>Interest</h3><p>Each synthetic reader starts with a seeded distribution over six topics.</p></article><i>→</i><article><span>02</span><h3>Rank</h3><p>Affinity determines the engagement baseline; MMR adds topic novelty and exposure balance.</p></article><i>→</i><article><span>03</span><h3>Click</h3><p>A stochastic, position-weighted click feeds back into the next recommendation round.</p></article><i>→</i><article><span>04</span><h3>Measure</h3><p>Entropy, exposure concentration, Gini, and an engagement proxy summarize the run.</p></article></div></div></section>
-<section class="simulation wrap" id="simulation"><header class="section-head"><p class="eyebrow">02 / 24 SEEDED ROUNDS</p><h2>Watch exposure<br><em>change over time.</em></h2><p>The chart and round selector read saved output from the same Python run. This page does not execute a recommender.</p></header><figure class="chart"><img src="./assets/plots/bubblebreak-policy-comparison.png" alt="Four-panel Python chart comparing system entropy, user entropy, item concentration, and engagement by policy over 24 rounds"><figcaption>120 synthetic users · 90 items · 8 recommendations per round · seed 42</figcaption></figure><div class="round-control"><label for="round-slider">Inspect round <output id="round-label">24</output></label><input id="round-slider" type="range" min="1" max="24" value="24"><p>Round-by-round values are precomputed in the checked-in CSV.</p></div><div class="metrics" aria-live="polite"><article><span>MEAN USER TOPIC ENTROPY</span><b id="metric-entropy">—</b><small>bits</small></article><article><span>EXPOSURE GINI</span><b id="metric-gini">—</b><small>lower = more even item exposure</small></article><article><span>ENGAGEMENT PROXY</span><b id="metric-engagement">—</b><small>fraction of users clicking</small></article></div></section>
-<section class="tradeoff" id="tradeoff"><div class="wrap tradeoff-grid"><div><p class="eyebrow">03 / THE TRADE-OFF</p><h2>More variety.<br>Fewer <em>clicks.</em></h2><p>Final-round values in this seeded run:</p></div><div class="compare"><article><span>ENGAGEMENT RANKING</span><b>0.843 bits</b><small>mean per-user topic entropy</small><b>0.502</b><small>exposure Gini</small><b>0.692</b><small>engagement proxy</small></article><div class="compare-arrow">→</div><article class="fair"><span>DIVERSITY-AWARE</span><b>1.149 bits</b><small>mean per-user topic entropy</small><b>0.315</b><small>exposure Gini</small><b>0.633</b><small>engagement proxy</small></article></div><p class="trade-note">One controlled simulation: user entropy rises, exposure inequality falls, and the engagement proxy drops by about 5.8 percentage points. The outcome is not a forecast for any real feed.</p></div></section>
-<section class="limits wrap" id="limits"><div><p class="eyebrow">04 / WHAT THIS SIMULATION CAN SAY</p><h2>A toy world<br>can test a <em>mechanism.</em></h2></div><div><p>Every user, item, topic vector, click, and preference update is generated. Entropy does not measure viewpoint quality, representation justice, or user welfare. The reranker is not a trained recommendation model and does not establish real-world causality.</p><p>The earlier portfolio card described a larger 1,000-agent/90-day result without local source files. Those figures are deliberately not carried into this reproducible implementation.</p><div class="actions"><a class="button" href="./notebooks/demo.ipynb">Run the seeded simulation ↗</a><a class="text-link" href="./notebooks/demo.ipynb">Metrics and setup ↗</a></div></div></section></main><footer class="footer wrap"><span>BubbleBreak / recommendation science</span><span>Simulation, not causal evidence</span><a href="https://aayushx9.github.io/aayushbharadwaj/#projects">Related projects &rarr;</a><a href="https://github.com/Aayushx9">GitHub profile &rarr;</a><a href="./deployment.html">Pages deployment</a></footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3eee5">
+  <meta name="description" content="Replay a seeded recommendation simulation and compare exposure, topic diversity, and engagement across two ranking policies.">
+  <title>BubbleBreak — see how a feed narrows</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./css/style.css">
+  <script src="./js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the simulation</a>
+  <header class="site-header" id="top">
+    <a class="wordmark" href="#top" aria-label="BubbleBreak home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>BubbleBreak</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#experiment">Experiment</a><a href="#mechanism">The loop</a><a href="#limits">Boundaries</a>
+    </nav>
+    <a class="header-link" href="./notebooks/demo.ipynb">Python notebook <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+    <section class="hero shell">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> Recommendation systems · synthetic study</p>
+        <h1>A feed can feel<br>like a <em>world.</em></h1>
+        <p class="hero-intro">BubbleBreak makes one feedback loop visible: what gets recommended, what gets clicked, and which topics make it back into view.</p>
+        <div class="hero-actions"><a class="button button-dark" href="#experiment">Replay the experiment <span aria-hidden="true">↓</span></a><a class="quiet-link" href="https://github.com/Aayushx9/BubbleBreak">Source and method <span aria-hidden="true">↗</span></a></div>
+        <p class="hero-note"><span class="note-dot"></span> One seeded Python run · synthetic users and items · not a real-feed forecast</p>
+      </div>
+      <figure class="hero-art">
+        <div class="art-topline"><span>EXPOSURE MAP / ROUND 01</span><span>120 USERS · 6 TOPICS</span></div>
+        <img src="./assets/plots/bubblebreak-recommendation-network.png" alt="Actual first-round synthetic network linking simulated readers to topics in their recommendation lists">
+        <figcaption><span>01</span> A real graph from the checked-in simulation output.</figcaption>
+      </figure>
+      <div class="hero-index" aria-hidden="true">BB / 01</div>
+    </section>
+
+    <section class="experiment section-pad" id="experiment" aria-labelledby="experiment-title">
+      <div class="shell">
+        <div class="section-heading experiment-heading">
+          <div><p class="eyebrow"><span class="eyebrow-line"></span> 01 / Replay the saved run</p><h2 id="experiment-title">Same people.<br><em>Different ranking.</em></h2></div>
+          <p class="heading-note">Explore actual output from the 24-round Python experiment. The page replays its saved data; it does not launch a new simulation.</p>
+        </div>
+
+        <div class="lab-shell">
+          <div class="lab-topbar"><div class="run-identity"><span class="run-mark" aria-hidden="true">↗</span><div><strong>BubbleBreak / paired policy run</strong><small>120 synthetic users · 90 items · 8 per list · seed 42</small></div></div><div class="load-state" id="data-state" role="status"><span class="state-pulse"></span><span id="state-label">Loading experiment data…</span></div></div>
+          <div class="lab-grid">
+            <div class="chart-column">
+              <div class="chart-toolbar">
+                <label class="select-field">Measure
+                  <select id="metric-select" disabled>
+                    <option value="mean_user_topic_entropy_bits">User topic diversity</option>
+                    <option value="topic_entropy_bits">System topic diversity</option>
+                    <option value="exposure_gini">Exposure inequality</option>
+                    <option value="item_concentration">Item concentration</option>
+                    <option value="engagement_rate">Engagement proxy</option>
+                  </select>
+                </label>
+                <label class="select-field">Emphasize
+                  <select id="policy-select" disabled>
+                    <option value="both">Both policies</option>
+                    <option value="engagement">Engagement ranking</option>
+                    <option value="diversity-aware">Diversity-aware</option>
+                  </select>
+                </label>
+                <button class="download-button" id="download-data" type="button" disabled>Download CSV <span aria-hidden="true">↓</span></button>
+              </div>
+              <div class="chart-wrap">
+                <svg id="timeline-chart" viewBox="0 0 920 360" role="img" aria-label="Round-by-round comparison of the two recommendation policies">
+                  <title>Saved recommendation simulation timeline</title>
+                  <text class="chart-message" x="460" y="180" text-anchor="middle">Loading saved Python output…</text>
+                </svg>
+                <div class="chart-legend" aria-label="Chart legend"><span><i class="legend-blue"></i> Engagement ranking</span><span><i class="legend-coral"></i> Diversity-aware</span><span class="legend-explain" id="metric-unit">Higher entropy means more topic spread</span></div>
+              </div>
+              <div class="round-control">
+                <div class="round-label"><label for="round-slider">Replay round <output id="round-value" for="round-slider">24</output><span> / 24</span></label><span class="round-hint">Drag, or use ← → keys</span></div>
+                <input id="round-slider" type="range" min="1" max="24" value="24" step="1" aria-label="Choose a simulation round" disabled>
+                <div class="range-ends"><span>01 / First recommendations</span><span>24 / Final round</span></div>
+              </div>
+            </div>
+
+            <aside class="round-readout" aria-live="polite" aria-atomic="true">
+              <p class="readout-kicker">ROUND <span id="readout-round">24</span> / POLICY COMPARISON</p>
+              <h3 id="readout-title">Exposure shifts<br>as interests drift.</h3>
+              <p class="readout-copy" id="readout-copy">A paired view of measured outcomes in this synthetic run.</p>
+              <div class="policy-result result-engagement"><div class="result-heading"><span class="result-swatch blue"></span><span>Engagement ranking</span></div><dl><div><dt>User topic entropy</dt><dd id="eng-entropy">—</dd></div><div><dt>Exposure Gini</dt><dd id="eng-gini">—</dd></div><div><dt>Item concentration</dt><dd id="eng-concentration">—</dd></div><div><dt>Engagement proxy</dt><dd id="eng-engagement">—</dd></div></dl></div>
+              <div class="policy-result result-diversity"><div class="result-heading"><span class="result-swatch coral"></span><span>Diversity-aware</span></div><dl><div><dt>User topic entropy</dt><dd id="div-entropy">—</dd></div><div><dt>Exposure Gini</dt><dd id="div-gini">—</dd></div><div><dt>Item concentration</dt><dd id="div-concentration">—</dd></div><div><dt>Engagement proxy</dt><dd id="div-engagement">—</dd></div></dl></div>
+              <p class="delta-note" id="delta-note">Values load from the Python-generated CSV.</p>
+            </aside>
+          </div>
+          <p class="lab-footnote"><span aria-hidden="true">ⓘ</span> Synthetic experiment. Entropy and Gini are partial measures; neither establishes fairness, viewpoint quality, or user welfare.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mechanism section-pad" id="mechanism">
+      <div class="shell mechanism-layout">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span> 02 / The mechanism</p><h2>Recommend.<br>Click. <em>Repeat.</em></h2><p class="mechanism-intro">Each choice feeds the next ranking. BubbleBreak makes that feedback explicit rather than treating a recommendation as an isolated result.</p><a class="text-link" href="./notebooks/demo.ipynb">Read the executable walkthrough <span aria-hidden="true">↗</span></a></div>
+        <div class="loop-steps">
+          <article><span class="step-no">01</span><div><h3>Interest</h3><p>Seeded synthetic users start with weighted preferences across six topics.</p></div><span class="step-glyph">◉</span></article>
+          <article><span class="step-no">02</span><div><h3>Rank</h3><p>Affinity orders the baseline; the alternative adds topic novelty and under-exposure.</p></div><span class="step-glyph">↗</span></article>
+          <article><span class="step-no">03</span><div><h3>Click</h3><p>A position-weighted stochastic click can shift a user's topic interests.</p></div><span class="step-glyph">↘</span></article>
+          <article><span class="step-no">04</span><div><h3>Measure</h3><p>Entropy, concentration, exposure Gini, and a click proxy summarize each round.</p></div><span class="step-glyph">⌁</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="tradeoff section-pad" id="limits">
+      <div class="shell tradeoff-layout"><div><p class="eyebrow"><span class="eyebrow-line"></span> 03 / Read the result carefully</p><h2>More variety.<br>Fewer <em>clicks.</em></h2></div><div class="tradeoff-copy"><p>The seeded 24-round run ends with broader mean user-topic exposure and lower item-exposure inequality under the diversity-aware policy, alongside a lower engagement proxy.</p><div class="result-callout"><span>WHAT THIS SAYS</span><p>A mechanism trade-off appears under these assumptions.</p></div><div class="result-callout caveat"><span>WHAT THIS DOESN’T SAY</span><p>How a real platform, its users, or any population would behave.</p></div></div></div>
+      <div class="shell final-strip" id="final-summary" aria-live="polite"><span>FINAL ROUND / SEED 42</span><span id="final-summary-text">Loading the saved final-round comparison…</span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-inner"><a class="wordmark" href="#top"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>BubbleBreak</span></a><p>Recommendation science, explored through a synthetic experiment.</p><div><a href="https://github.com/Aayushx9/BubbleBreak">Repository ↗</a><a href="./notebooks/demo.ipynb">Notebook ↗</a><a href="https://aayushx9.github.io/aayushbharadwaj/#projects">Portfolio ↗</a></div></div></footer>
+</body>
+</html>
