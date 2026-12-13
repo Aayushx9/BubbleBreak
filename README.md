@@ -1,23 +1,42 @@
-# BubbleBreak · Recommender diversity simulator
+# BubbleBreak — Recommendation Diversity Simulator
 
-BubbleBreak is a seeded synthetic recommendation environment. It compares a ranking that optimizes a user's current affinity with a maximal-marginal-relevance reranker that also rewards topic novelty and lowers cumulative exposure of already-promoted items. Clicks feed back into user interests over repeated rounds.
+> **Project website: [BubbleBreak on GitHub Pages](https://aayushx9.github.io/BubbleBreak/)** — verified live (HTTP 200; title matched on 2026-12-12).  
+> Repository: [Aayushx9/BubbleBreak](https://github.com/Aayushx9/BubbleBreak)
 
-**Project site:** `docs/index.html` (not published) · **Repository:** not created · **Colab:** notebook is ready after a repository URL is added once one exists.
+BubbleBreak compares engagement-ranked recommendations with a diversity-aware reranker in a seeded synthetic world. It explores how repeated clicks and preference updates can change exposure and topic diversity over multiple recommendation rounds.
 
-![Simulation timeline from the deterministic 24-round run](assets/plots/bubblebreak-policy-comparison.png)
+![BubbleBreak app comparing user-configured recommendation policies](assets/screenshots/interactive-demo.png)
 
-## Reproduce
+## Features and workflow
+
+- Configure synthetic user/item counts, rounds, list length, diversity weight, and random seed.
+- Generate Dirichlet-distributed user interests and item-topic vectors.
+- Compare engagement ranking with maximal-marginal-relevance topic novelty and an exposure bonus.
+- Simulate feedback and interest drift; inspect per-round diversity, exposure Gini, item concentration, and engagement proxy.
+- View timelines for the two policies in the Gradio interface.
+
+## Run locally
 
 ```bash
+python -m venv .venv
+# Activate the environment, then:
 python -m pip install -r requirements.txt
-python -m src.demo
+python -m src.demo                 # reproduce the 24-round experiment and plots
+python -m src.app                  # launch at http://127.0.0.1:7860
 python -m pytest -q
 ```
 
-The fixed-seed run uses 120 synthetic users, 90 synthetic items, six interpretable topics, and 24 rounds. In the final round, mean per-user topic entropy was **0.843 bits** for engagement ranking and **1.149 bits** for diversity-aware ranking; exposure Gini was **0.502 vs 0.315**; the engagement proxy was **0.692 vs 0.633**. These are measurements of this synthetic simulator only, not real-world causal evidence. `results/simulation-timeline.csv` is the full time series.
+## Notebook
 
-## Method and limitations
+- Full executable notebook: [`notebooks/FULL_NOTEBOOK_BubbleBreak.ipynb`](notebooks/FULL_NOTEBOOK_BubbleBreak.ipynb)
+- [Google Colab link — pending upload of this notebook to the repository](https://colab.research.google.com/github/Aayushx9/BubbleBreak/blob/main/notebooks/FULL_NOTEBOOK_BubbleBreak.ipynb)
 
-The diversity-aware policy is a deterministic reranker, not a trained recommender and not a fairness guarantee. Topic vectors, preference drift, and click behavior are synthetic assumptions. Entropy captures topic spread, not viewpoint quality, representation justice, or user welfare. Increasing catalog exposure diversity can lower the chosen engagement proxy. PyTorch is not required because the implemented policies are explicit ranking rules.
+The notebook reruns the simulator and launches the same application. Colab's share link is temporary to that active session.
 
-This is a new implementation requested for this output. An earlier portfolio card asserted a 1,000-agent/90-day effect without local source material; that unverified number is not reused. No license is selected pending confirmation. See [`DEPLOYMENT.md`](DEPLOYMENT.md).
+## Example results and limitations
+
+In the fixed-seed 120-user, 90-item, six-topic, 24-round run, final-round mean per-user topic entropy was **0.843 bits** for engagement ranking and **1.149 bits** for diversity-aware ranking. Exposure Gini was **0.502 vs 0.315**, and the engagement proxy was **0.692 vs 0.633**. These are outcomes of this specific synthetic simulator only, not evidence of real-world causal effects or a fairness guarantee.
+
+## Method, credits, and license
+
+The current implementation is a transparent deterministic reranker, not a trained production recommender. Users, topics, click behavior, and preference drift are synthetic assumptions. Entropy is topic spread, not viewpoint quality, representation justice, or user welfare. The project has no external dataset and no selected project license. GitHub Pages shows saved results only.
