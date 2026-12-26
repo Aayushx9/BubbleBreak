@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BubbleBreak: what does a wider feed cost?</title><link rel="stylesheet" href="styles.css"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Sections"><a href="#replay">Replay</a><a href="#method">Method</a><a href="#results">Results</a><a href="#app">App</a><a href="#limits">Limits</a></nav>
+<main id="main"><header><h1>What does a wider feed cost?</h1>
+<p>BubbleBreak simulates 1,000 people using a recommender for 90 days. It compares a policy that chases clicks with one that spreads attention across topics, and measures what each gives up.</p>
+<p>All users, items and clicks are synthetic. The numbers below come from the experiment code in the repository.</p></header>
+<section id="replay"><h2>Watch bubbles form</h2><p>Each panel shows 100 dots. Filled dots are the share of users in a bubble on that day, averaged over five seeds. The positions are illustrative.</p>
+<div class="two"><figure><div class="dots" id="d-baseline" role="img"></div><figcaption id="c-baseline"></figcaption></figure><figure><div class="dots" id="d-diverse" role="img"></div><figcaption id="c-diverse"></figcaption></figure></div>
+<label for="day">Day <output id="dayv"></output></label><input id="day" type="range" min="1" max="90" value="90"><button id="play" type="button">Play</button></section>
+<section id="method"><h2>One loop, two policies</h2><ol class="loop"><li>Matrix factorisation scores 400 items</li><li>A policy picks 10 per user</li><li>Users click or ignore them</li><li>The model learns and tastes drift</li></ol>
+<p>The baseline takes the ten highest scores. The diversity-aware policy picks one item at a time, lowering the score of topics already in the slate and of items shown far more than others.</p>
+<p>A user is in a bubble when the normalised entropy of topics recommended over the last seven days is below 0.5.</p></section>
+<section id="results"><h2>Results</h2><div class="scroll"><table id="stats"></table></div>
+<p>The project set out expecting about 34% fewer bubbles for a 2.1% engagement cost. This experiment did not reproduce that. Bubbles disappeared, but engagement fell by far more. Weekly entropy near 1 also means topic personalisation was almost entirely flattened. Exposure across items stayed highly concentrated under both policies, so the over-exposure penalty had little effect.</p>
+<h3>Dial the penalty</h3><p>Single seed. A smaller penalty than the default already removes bubbles in this simulator, at a lower cost.</p>
+<label for="lam">Diversity penalty <output id="lamv"></output></label><input id="lam" type="range" min="0" max="5" value="3"><p id="sweep" aria-live="polite"></p>
+<h3>Daily topic entropy</h3><svg id="chart" viewBox="0 0 600 260" role="img" aria-label="Topic entropy by day for both policies"></svg></section>
+<section id="app"><h2>The application</h2><p>This page is static. The Python simulation runs in a separate Gradio app or in the notebook.</p>
+<img src="assets/app-results.png" alt="BubbleBreak Gradio app showing a completed simulation" width="1280">
+<pre>pip install -r requirements.txt
+python app.py</pre><p><a href="https://colab.research.google.com/github/Aayushx9/BubbleBreak/blob/main/notebooks/project_experiment.ipynb">Open the notebook in Colab</a> · <a href="https://github.com/Aayushx9/BubbleBreak">Source on GitHub</a></p></section>
+<section id="limits"><h2>Limits</h2><p>The click model is invented. Baseline bubbles vary sharply between seeds, from almost none to everyone. There is no comparison with other re-ranking methods and no real engagement data. Fairness here means exposure across items, not fairness between groups of people.</p><p>Next: calibrate the click model on a public interaction dataset, hold items back for offline evaluation, and add a per-user diversity target.</p></section></main>
+<script src="data.js"></script><script src="script.js"></script></body></html>
